@@ -1,0 +1,7 @@
+Version : 2026-11-17 v66 (version propre : micro et calibration du jeu par la balle retirés, pages Niveau et Axes séparées)
+Date : 2026-11-18 21:17:13
+Raison : fin_de_session
+Gains : P=23.52 I=0.159 D=5.62
+Offsets : A=+8.4  B=+5.8  C=-1.5
+Jeu : actif=True A/B/C=[2.4, 1.8, 2.0] seuil=0.2 transition=0.5
+Axes : S=+1 phi0=233.0  rotation=+22.8

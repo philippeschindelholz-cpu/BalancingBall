@@ -1,0 +1,29 @@
+{
+  "actif": true,
+  "zero": [
+    513.41,
+    498.37,
+    502.53
+  ],
+  "sens": [
+    99.47,
+    100.47,
+    99.49
+  ],
+  "etalonne": true,
+  "ref": [
+    -0.99902,
+    -0.03596,
+    -0.02568
+  ],
+  "orient": 11.04,
+  "main": 1,
+  "oriente": true,
+  "base": 2,
+  "periode_ms": 10,
+  "niv_continu": true,
+  "cascade": false,
+  "casc_tau": 0.35,
+  "casc_retard": 80.0,
+  "casc_max": 3.0
+}

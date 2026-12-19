@@ -1,0 +1,17 @@
+{
+  "amp": 7.5,
+  "imp": 120.0,
+  "elan": 0.0,
+  "elanMs": 30.0,
+  "periode": 0.5,
+  "rebondMs": 280.0,
+  "avanceMs": 80.0,
+  "accK": 20.0,
+  "accMasque": 25.0,
+  "prog": 1.0,
+  "ampDebut": 2.0,
+  "pasDebut": 1.4,
+  "pasVol": 0.5,
+  "hauteur": 3.5,
+  "debutMs": 30.0
+}

@@ -1,0 +1,7 @@
+{
+  "vitesse": 400.0,
+  "acceleration": 8000.0,
+  "jerk": 0.0,
+  "lissage_regulation": false,
+  "pwm_hz": 100
+}

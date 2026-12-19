@@ -1,0 +1,67 @@
+Ball Balancing PID — v66 (version propre)
+=========================================
+
+Lancer : double-clic sur LANCER.bat (ou « python ballbalancing.py »).
+Conseillé : pip install pygrabber   (noms des caméras)
+L'historique des versions précédentes est dans HISTORIQUE.txt.
+
+Ce que la v66 change par rapport à la v65f
+------------------------------------------
+Retiré :
+  - le micro du PC pour le rebond (les atterrissages sont pris à l'accéléromètre) ;
+  - la calibration du jeu avec la balle (remplacée par la mesure à l'accéléromètre) ;
+  - la mise à niveau par la balle (remplacée par Niveau AUTO à l'accéléromètre).
+Réorganisé :
+  - page « Niveau » : tout l'accéléromètre ; pendant la régulation, UNE correction
+    au choix (aucune / niveau corrigé lentement / inclinaison asservie = cascade) ;
+  - page « Axes » : offsets à la molette, φ0, calibration des axes avec la balle ;
+  - page « Servos » : la mesure du jeu par l'accéléromètre, à côté des valeurs du jeu ;
+  - page « Saut » : rebond continu (fenêtre « Rebond de la balle »), réglages avancés,
+    saut à la demande.
+Gardé tel quel : caméra, détection et diamètre de la balle, PID, consigne et
+trajectoires, anticipation, zone morte, anti-collage, démarrage auto, compensation
+du jeu, banc de test, calibration des axes, rebond en crescendo.
+
+Les pages (2 rangées)
+---------------------
+  Régulation · Consigne · Saut · Niveau · Axes
+  Balle · Caméra · Servos · Outils
+
+  Régulation : démarrage auto, PID, zone morte, anti-collage
+  Consigne   : cercle / huit, anticipation, consigne au centre
+  Saut       : rebond continu, réglages avancés, saut à la demande (touche S)
+  Niveau     : accéléromètre — zéro, orientation, Niveau AUTO, correction pendant
+               la régulation
+  Axes       : offsets à la molette, φ0, calibrer les axes (balle)
+  Balle      : couleur (clic droit sur la balle), tolérances, diamètre
+  Caméra     : choix de la caméra, exposition, objectif (damier), perspective,
+               rotation, calque
+  Servos     : plateau, profil, PWM, compensation et mesure du jeu, banc de test
+  Outils     : sauvegardes, journaux
+
+Mise en service de l'accéléromètre (page Niveau), une fois
+----------------------------------------------------------
+  0. « Actif » coché, firmware arduino3servoTest_v3 ou v4 sur la Leonardo.
+  1. Plateau réglé VRAIMENT à niveau (niveau à bulle, molette des offsets page Axes),
+     puis « Zéro ici ».
+  2. « Orienter » (sans balle). Dispersion faible, rapport mesuré / commandé entre
+     0,85 et 1,15.
+  3. « Niveau AUTO » quand on veut remettre le plateau à niveau.
+  Après un démontage (bras, plateau, capteur) : refaire 1 et 2.
+
+Rebond de la balle (page Saut -> « Ouvrir la fenêtre »)
+-------------------------------------------------------
+  Démarrer / Arrêter (ou barre d'espace). Départ doux au rythme de la hauteur
+  visée (9,5 cm = 278 ms) : l'amplitude monte de 0,3° par impulsion, puis de 1,5°
+  dès que la balle saute (3 atterrissages détectés sur 5 impulsions), jusqu'à
+  l'amplitude maximale. Fermer la fenêtre arrête le rebond.
+  Firmware arduino3servoTest_v4 conseillé : chocs datés à 1 ms (v3 : 10 ms).
+  Chaque essai : logs\rebond_<date>.csv.
+
+Code (dossier bbpid)
+--------------------
+  config.py, cinematique.py, camera.py, vision.py, servos.py, regulation.py,
+  accel.py, dribble.py, journal.py, boucle.py, sauvegardes.py, calib_axes.py
+  ihm/  fenetre (boucle Tk, pages), tableau (tableau de bord), onglets / onglets2
+        (pages), graphique, calib_camera (damier), banc, theme, vue_rebond,
+        vue_accel, etalonnage_accel

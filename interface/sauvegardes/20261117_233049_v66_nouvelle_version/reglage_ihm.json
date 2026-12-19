@@ -1,0 +1,17 @@
+{
+  "graphique": true,
+  "page": "fin",
+  "geometrie": "1680x979+0+31",
+  "maximise": true,
+  "affichage": "eco",
+  "poignees2": [
+    0.759
+  ],
+  "poignees3": [
+    0.375,
+    0.75
+  ],
+  "graph_auto": 1,
+  "graph_duree": 10,
+  "graph_onglet": 2
+}

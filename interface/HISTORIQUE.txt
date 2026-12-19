@@ -1,0 +1,144 @@
+Ball Balancing PID — v65f
+=========================
+
+v65f : régulation en cascade (page « Niveau », cadre « Régulation : inclinaison
+asservie à l'accéléromètre », coupée par défaut). Non essayée sur le montage.
+La caméra et le PID calculent l'inclinaison VOULUE ; l'accéléromètre mesure
+l'inclinaison RÉELLE ; une boucle interne corrige les servos jusqu'à ce qu'elles
+coïncident : envoyée = voulue + correction, la correction suit l'écart
+(voulue il y a « retard » ms − mesurée) avec la constante de temps réglée.
+ - Constante de temps 0,6 s, retard des servos 80 ms, correction max 3°.
+ - Pas de correction : plateau en accélération (|g| ≠ 1 ± 0,1), saut, calibration,
+   commande en butée.
+ - Corrige surtout les défauts lents (offsets, plateau qui penche) ; le jeu des
+   servos n'est que partiellement compensé (garder la compensation du jeu).
+ - Demande « Zéro ici » (plateau réellement à niveau) et « Orienter ».
+ - Remplace le « niveau corrigé en continu » quand elle est active.
+
+
+v65e : rebond continu à démarrage progressif (page « Saut », case « Démarrage
+progressif », cochée par défaut). Non essayé sur le montage.
+ - Départ : petites impulsions rapides (3°, toutes les 100 ms, 45 ms chacune).
+ - Crescendo : chaque impulsion monte de 0,3° ; la période et la durée d'impulsion
+   s'allongent en même temps.
+ - Dès que la balle saute (3 atterrissages détectés sur 5 impulsions, micro ou
+   accéléromètre) : +1,5° à chaque impulsion suivie d'un atterrissage.
+ - Fin : « Amplitude montée » et la période de la hauteur visée. Une balle qui
+   rebondit au rythme du plateau reste en l'air une période, donc h = g·T²/8 :
+   8 cm = 255 ms, 9,5 cm = 278 ms (réglage par défaut), 10 cm = 286 ms.
+   Hauteur visée à 0 : la période finale est « Période de rebond ».
+ - Sans synchronisation aux chocs : montée lente jusqu'au bout.
+ - La hauteur mesurée (temps entre deux atterrissages) est affichée.
+ - Chaque essai est enregistré dans logs\rebond_<date>.csv (impulsions, atterrissages).
+« Faire sauter » et « Sauts répétés » gardent l'amplitude et la durée entières.
+Case décochée : rebond continu comme en v65d.
+
+v65d : l'accéléromètre sert aussi pendant la régulation (3 fonctions, toutes coupées
+par défaut, testées en simulation seulement) :
+ 1. Page « Niveau » -> « Niveau corrigé en continu » : pendant la régulation,
+    l'inclinaison mesurée moyenne (4 s) est comparée à l'inclinaison commandée ;
+    l'écart passe peu à peu dans les offsets (0,3° de plateau au plus par pas, rien
+    sous 0,15°, rien au-dessus de 3°). Demande « Zéro ici » et « Orienter ».
+ 2. Page « Niveau » -> « Mesurer le jeu des servos » : sans balle, chaque servo fait
+    un aller-retour de ±3° par pas de 0,5° ; le jeu est lu sur l'inclinaison réelle
+    du plateau, puis proposé pour la compensation (page Servos). ≈ 1 min.
+ 3. Page « Saut » -> capteur « accéléromètre du plateau » : le rebond continu se
+    synchronise sur le choc de la balle vu par l'accéléromètre au lieu du micro.
+    Pour dater le choc à 1 ms : téléverser arduino3servoTest_v4 (dossier à côté).
+    Avec le firmware v3, la datation est à 10 ms. Réglages : seuil, et durée
+    pendant laquelle les chocs dus aux servos sont ignorés.
+
+v65c : page « Balle » -> cadre « Diamètre de la balle ». Poser la balle seule sur le
+plateau, « Mesurer la balle » (ou saisir le Ø en mm), tolérance ± 20 % par défaut.
+Une zone dont le diamètre sort de la tolérance n'est plus prise pour la balle, et la
+taille n'est plus « réapprise » sur un autre objet. Réglage enregistré par caméra
+(reglage_video.json : diam_mm, tol_diam). 0 = sans contrôle, comme en v65b.
+Le contrôle demande la correction de perspective (échelle mm/px du plateau).
+
+v65b : page « Niveau » -> bouton « Valeurs X Y Z… » : brut, tension, g, |g|, courbe
+des 10 dernières secondes et diagnostic (l'ancien TEST_ACCEL.bat intégré, sans avoir
+à libérer le port). Si les mesures s'arrêtent, l'envoi est relancé tout seul.
+« Orienter » et « Niveau AUTO » arrêtent la régulation d'eux-mêmes.
+
+Lancer : double-clic sur LANCER.bat (ou « python ballbalancing.py »).
+Conseillé : pip install pygrabber   (noms des caméras, voir plus bas)
+
+Nouveautés v65 : accéléromètre ADXL335 sous le plateau
+------------------------------------------------------
+Firmware : source_code\arduino3servoTest_v3 (téléverser AVANT, câblage :
+media\schema_adxl335_leonardo.png). La v65 marche aussi avec le firmware v2
+(accéléromètre signalé absent).
+Page « Niveau », cadre « Inclinomètre ADXL335 » :
+  1. Étalonner (6 faces)… : module posé X+/X-/Y+/Y-/Z+/Z- (avant collage, idéal)
+  2. Orienter : régulation arrêtée, le plateau s'incline de 4° dans 4 directions,
+     l'orientation du module sous le plateau est trouvée toute seule (1 fois)
+  3. Zéro ici : quand le plateau est à niveau (après la mise à niveau par la
+     balle, ou avec un niveau à bulle) — sinon zéro théorique (module à plat)
+  4. Niveau AUTO : mise à niveau SANS balle, en quelques secondes (offsets)
+Tableau de bord : « mesuré x.xx° ADXL » ; graphique « Inclin. » : inclinaison
+commandée et mesurée ; CSV : colonnes acc_alpha, acc_beta en fin de ligne.
+Réglages : reglage_accel.json.
+
+Nouveautés v64 (depuis v61b)
+----------------------------
+1. Tableau de bord en haut, toujours visible :
+   Régulation (gros bouton Démarrer / Arrêter, raison du dernier arrêt),
+   Balle (x, y, erreur, moyenne et maximum sur 2 s), Plateau (inclinaison,
+   servos, offsets), PID et consigne, Cadence (caméra, calcul, vidéo),
+   Matériel (Arduino, caméra), CSV, graphiques, Quitter.
+   Clic sur les tuiles Plateau / PID / Cadence = page de réglage correspondante.
+
+2. Pages de réglage : 8 boutons sur 2 lignes (plus de titres d'onglets tronqués).
+   Ligne 1 (en utilisation) : Régulation · Consigne · Saut · Niveau
+   Ligne 2 (mise en service) : Balle · Caméra · Servos · Outils
+     Régulation : démarrage auto, PID, zone morte, collage
+     Consigne   : cercle / huit, anticipation, consigne au centre
+     Niveau     : offsets à la molette, mise à niveau auto, φ0, calibrer les axes
+     Balle      : couleur (clic droit), tolérances, filtre main
+     Caméra     : choix de la caméra, exposition, affichage, objectif (damier),
+                  perspective, rotation, calque
+     Servos     : plateau, profil, PWM, compensation du jeu, banc de test
+
+3. Choix de la caméra (page Caméra) : « Rechercher » liste les caméras branchées
+   (taille, im/s mesurés, mono / couleur), « Utiliser cette caméra » redémarre
+   l'interface avec elle. Chaque caméra garde SES réglages : objectif, perspective,
+   rotation, couleur de la balle / exposition. L'Arducam garde les fichiers
+   habituels (calibration.npz, reglage_video.json…) ; une webcam a les siens
+   (ex. reglage_video_usb2_0_hd_uvc_webcam.json). Les gains, offsets, jeu et axes
+   sont communs ; φ0 suit la rotation d'image de chaque caméra.
+   Avec pygrabber, la caméra est mémorisée par son NOM : si Windows change la
+   numérotation (webcam en 0, Arducam en 1…), elle est retrouvée toute seule.
+   Sans pygrabber : seulement les numéros.
+
+4. Calibration de l'objectif au damier (page Caméra, comme la v62) : image brute,
+   détection en direct, Capturer (Espace), Calculer et appliquer. Régulation
+   bloquée pendant ce temps. Refaire ensuite la perspective.
+
+5. Fluidité : la vidéo et les graphiques ont un budget de temps (20 % et 15 % d'un
+   tour de boucle). Si la peinture de l'image coûte plus de 20 ms (grand écran,
+   PC lent — cas des 20 Hz sur le nouveau PC), l'affichage passe en mode allégé
+   (sans mise à l'échelle fine) au lieu de faire baisser la cadence de calcul.
+   Choix dans la page Caméra : Auto / Toujours 30 im/s / Économie 10 im/s ;
+   les coûts mesurés y sont affichés.
+
+Ce dossier a ses propres réglages (reglage_*.json, calibration.npz, data.txt),
+copiés à l'installation depuis ceux d'interface.py v53 (les plus récents :
+calibration et perspective du 13.11.2026). v53 et v61 restent utilisables à côté.
+
+Code (dossier bbpid) :
+  config.py       chemins, constantes, réglages, profils par caméra
+  cinematique.py  data.txt -> angles des servos
+  camera.py       caméra, image la plus fraîche, liste / choix des caméras
+  vision.py       objectif + perspective + rotation, détection de la balle
+  servos.py       liaison série, profil, jeu, saut, offsets, PWM
+  regulation.py   PID, zone morte, collage, trajectoires, axes
+  journal.py      CSV (mêmes colonnes que v53)
+  boucle.py       une image : vision -> régulation -> servos
+  sauvegardes.py  sauvegardes / restauration
+  dribble.py, niveau.py, calib_axes.py, calib_jeu.py
+  ihm/            fenetre (boucle Tk, pages), tableau (tableau de bord),
+                  onglets / onglets2 (pages), graphique, calib_camera (damier),
+                  banc, theme
+
+Encore seulement dans interface.py v53 : auto-réglage PID, cartographie,
+test de direction, analyse CSV (analyse_pid.py lit les CSV de logs/).
